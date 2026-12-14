@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" role="img" aria-labelledby="t d">
+<title id="t">Frame Window Calculator worked example</title>
+<desc id="d">Frames zero through 1799 at 30000 over 1001 frames per second take 60.06 seconds, while the non-drop-frame counter reads 00:01:00:00.</desc>
+<rect width="1000" height="440" rx="24" fill="#0c1220"/>
+<g font-family="system-ui, sans-serif">
+<text x="56" y="74" font-size="22" font-weight="700" fill="#81e9d9">ZOZOPEAK / VIDEO TOOLS</text>
+<text x="56" y="139" font-size="47" font-weight="700" fill="#f5f7ff">One frame window. Two clocks.</text>
+<text x="56" y="193" font-size="25" fill="#c9d6ee">1,800 frames at 30000/1001 FPS</text>
+<rect x="56" y="238" width="422" height="133" rx="16" fill="#141e33" stroke="#354561"/>
+<rect x="502" y="238" width="442" height="133" rx="16" fill="#141e33" stroke="#354561"/>
+<text x="80" y="281" font-size="22" fill="#c9d6ee">Elapsed time</text>
+<text x="526" y="281" font-size="22" fill="#c9d6ee">Non-drop-frame timecode</text>
+<text x="80" y="338" font-size="42" font-weight="700" fill="#81e9d9">60.06 s</text>
+<text x="526" y="338" font-size="42" font-weight="700" fill="#81e9d9">00:01:00:00</text>
+</g></svg>

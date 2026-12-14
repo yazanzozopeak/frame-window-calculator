@@ -1,0 +1,16 @@
+# Frame Window Calculator
+
+A small local web tool for video editors. Calculate the duration of a frame range at integer or fractional FPS. The start frame is included and the end frame is excluded.
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+node --test frame-window.test.mjs
+```
+
+Open http://127.0.0.1:8000/ from the project directory. No keys, uploads, backends, or analytics. Stop the server when finished. Fractional FPS reports elapsed seconds separately from non-drop-frame timecode: 1,800 frames at 30000/1001 FPS equals 60.06 seconds, but reads 00:01:00:00 NDF.
+
+![Worked example: 1800 frames at 30000/1001 FPS are 60.06 seconds elapsed and 00:01:00:00 non-drop-frame.](worked-example.svg)
+
+## العربية
+
+حاسبة محلية لمدّة مقطع بالفريمات. إطار البداية محسوب وإطار النهاية غير محسوب. عند معدل إطارات كسري، الوقت الفعلي ممكن يختلف عن عدّاد NDF. ما في رفع ملفات أو اتصال بخدمة خارجية.
