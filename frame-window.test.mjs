@@ -20,3 +20,15 @@ test("same frame gives zero duration and frame patterns allow 3 digits", () => {
   assert.deepEqual(frameWindow(24, 2, 2), { frames: 0, seconds: 0, nonDropFrame: "00:00:00:00" });
   assert.equal(frameWindow(120, 0, 101).nonDropFrame, "00:00:00:101");
 });
+
+test("zero denominator gets its own message and is never treated as a normal rate", () => {
+  assert.throws(() => frameWindow("30/0", 0, 100), /denominator cannot be zero/);
+  assert.throws(() => frameWindow("30/1", 500, 400), /End frame/);
+});
+test("decimal FPS is distinct from the exact broadcast fraction", () => {
+  const broadcast = frameWindow("30000/1001", 0, 1800);
+  const literal = frameWindow("29.97", 0, 1800);
+  assert.equal(broadcast.seconds.toFixed(6), "60.060000");
+  assert.equal(literal.seconds.toFixed(6), "60.060060");
+  assert.equal(frameWindow("60000/1001", 0, 1800).seconds.toFixed(6), "30.030000");
+});

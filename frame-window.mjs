@@ -4,7 +4,8 @@ export function parseFps(input) {
   if (!match) throw new RangeError("Use a positive frame rate such as 24, 29.97, or 30000/1001.");
   const den = match[2] ? Number(match[2]) : match[3] ? 10 ** match[3].length : 1;
   const num = match[3] ? Number(match[1]) * den + Number(match[3]) : Number(match[1]);
-  if (!den || num < den || num / den > 240) throw new RangeError("Frame rate must be between 1 and 240 FPS.");
+  if (!den) throw new RangeError("The FPS denominator cannot be zero.");
+  if (num < den || num / den > 240) throw new RangeError("Frame rate must be between 1 and 240 FPS.");
   return { num, den, nominal: Math.round(num / den) };
 }
 

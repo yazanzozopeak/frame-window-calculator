@@ -1,6 +1,6 @@
 # Frame Window Calculator
 
-A small local web tool for video editors. Calculate the duration of a frame range at integer or fractional FPS. The start frame is included and the end frame is excluded.
+A small local web tool for video editors. Use the 23.976, 29.97, or 59.94 FPS preset for the exact broadcast fraction; manually typing a decimal uses that value literally. Calculate the duration of a frame range at integer or fractional FPS. The start frame is included and the end frame is excluded.
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1
@@ -13,4 +13,4 @@ Open http://127.0.0.1:8000/ from the project directory. No keys, uploads, backen
 
 ## العربية
 
-حاسبة محلية لمدّة مقطع بالفريمات. إطار البداية محسوب وإطار النهاية غير محسوب. عند معدل إطارات كسري، الوقت الفعلي ممكن يختلف عن عدّاد NDF. ما في رفع ملفات أو اتصال بخدمة خارجية.
+حاسبة محلية لمدّة مقطع بالفريمات. إطار البداية محسوب وإطار النهاية غير محسوب. عند معدل إطارات كسري، الوقت الفعلي ممكن يختلف عن عدّاد NDF. أزرار معدلات الإطارات الكسرية بتستخدم الكسر الدقيق مباشرةً وبتحدّث النتيجة فوراً. ما في رفع ملفات أو اتصال بخدمة خارجية.
