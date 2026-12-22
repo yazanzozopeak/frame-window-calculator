@@ -14,3 +14,10 @@ Open http://127.0.0.1:8000/ from the project directory. No keys, uploads, backen
 ## العربية
 
 حاسبة محلية لمدّة مقطع بالفريمات. إطار البداية محسوب وإطار النهاية غير محسوب. عند معدل إطارات كسري، الوقت الفعلي ممكن يختلف عن عدّاد NDF. أزرار معدلات الإطارات الكسرية بتستخدم الكسر الدقيق مباشرةً وبتحدّث النتيجة فوراً. ما في رفع ملفات أو اتصال بخدمة خارجية.
+
+## Related ZoZoPeak projects | مشاريع ZoZoPeak المرتبطة
+
+- [Motion Lab — optical-flow analysis](https://github.com/yazanzozopeak/zozopeak-motion-lab)
+- [Code Loops — creative motion examples](https://github.com/yazanzozopeak/zozo-code-loops)
+- [Public project directory | دليل جميع المشاريع العامة](https://github.com/yazanzozopeak/zozopeak-tools-showcase/blob/main/PROJECTS.md)
+
