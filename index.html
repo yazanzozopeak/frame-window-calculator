@@ -5,15 +5,15 @@
 <title>Frame Window Calculator | ZoZoPeaK</title>
 <meta name="description" content="Calculate an edit's frame count, elapsed seconds, and non-drop-frame duration from a start frame, end frame, and integer or fractional FPS.">
 <style>
-*{box-sizing:border-box}body{background:#0c1220;color:#f5f7ff;font:1rem/1.6 system-ui;margin:0}
+*{box-sizing:border-box}body{background:#000;color:#fff;font:1rem/1.6 system-ui;margin:0}
 main{max-width:48rem;margin:8vh auto;padding:1.4rem}
-form,section{background:#141e33;border:1px solid #354561;border-radius:1.1rem;padding:1.25rem;margin-top:1rem}
+form,section{background:#0a0a0a;border:1px solid #1f3d2a;border-radius:1.1rem;padding:1.25rem;margin-top:1rem}
 h1{line-height:1.1;font-size:clamp(2rem,6vw,3.2rem);margin:.4rem 0}
-label{display:grid;gap:.3rem} .eyebrow{color:#81e9d9;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+label{display:grid;gap:.3rem} .eyebrow{color:#22ff88;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem}
-input,button{font:inherit;border-radius:.4rem;min-height:2.8rem;padding:.45rem .65rem}input{background:#0c1220;color:inherit;border:1px solid #718ab0;width:100%}
-button{background:#81e9d9;color:#0c1220;border:0;font-weight:700;margin-top:1rem}button[type=button]{margin-top:0;background:#182941;color:#f5f7ff;border:1px solid #718ab0}.presets{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem}.presets button:hover{color:#0c1220}button:hover{background:#b6fff0}
-:focus-visible{outline:3px solid #ffbf7b;outline-offset:3px}small{color:#c9d6ee}.error{color:#ffad9a}
+input,button{font:inherit;border-radius:.4rem;min-height:2.8rem;padding:.45rem .65rem}input{background:#000;color:inherit;border:1px solid #2a5c3f;width:100%}
+button{background:#22ff88;color:#000;border:0;font-weight:700;margin-top:1rem}button[type=button]{margin-top:0;background:#111;color:#fff;border:1px solid #2a5c3f}.presets{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem}.presets button:hover{color:#000}button:hover{background:#7dffb8}
+:focus-visible{outline:3px solid #22ff88;outline-offset:3px}small{color:#bbb}.error{color:#ff6b6b}
 output{font-size:1.1rem;font-variant-numeric:tabular-nums}
 </style>
 <main>
@@ -33,22 +33,29 @@ output{font-size:1.1rem;font-variant-numeric:tabular-nums}
 <button type="button" data-fps="30">30</button>
 <button type="button" data-fps="60000/1001" aria-label="59.94 FPS (60000/1001)">59.94</button>
 <button type="button" data-fps="60">60</button>
+<button type="button" data-fps="120">120</button>
 </div>
+<label style="margin-top:.8rem"><span><input type="checkbox" id="inclusive" style="width:auto;min-height:auto"> Include end frame (inclusive range)</span></label>
 <button type="submit">Calculate duration</button>
 </form>
+<section aria-label="Examples"><h2>Examples</h2><div class="presets">
+<button type="button" data-example="30000/1001,0,1800">29.97 · 1800 frames</button>
+<button type="button" data-example="24,48,120">24 · frames 48–120</button>
+<button type="button" data-example="60000/1001,0,3600">59.94 · 3600 frames</button>
+</div></section>
 <section aria-label="Result"><output id="result" for="fps start end" aria-live="polite"></output><br>
 <small>Elapsed seconds use the exact rate entered, rounded here to six decimal places. Non-drop-frame timecode counts by the nearest whole rate, and may drift from elapsed time.</small></section>
 </main>
 <script type="module">
-import { frameWindow } from "./frame-window.mjs";
+import { frameWindowDetailed } from "./frame-window.mjs";
 const form = document.querySelector("#calc");
 const result = document.querySelector("#result");
 const value = id => document.getElementById(id).value;
 function render(){
   try {
-    const r = frameWindow(value("fps"), value("start"), value("end"));
+    const r = frameWindowDetailed(value("fps"), value("start"), value("end"), { inclusiveEnd: document.getElementById("inclusive").checked });
     result.classList.remove("error");
-    result.textContent = `${r.frames.toLocaleString("en-US")} frames · ${Number(r.seconds.toFixed(6))} s elapsed · ${r.nonDropFrame} (non-drop-frame)`;
+    result.textContent = `${r.frames.toLocaleString("en-US")} frames · ${Number(r.seconds.toFixed(6))} s (${Number(r.milliseconds.toFixed(3))} ms) elapsed · ${r.nonDropFrame} NDF${r.dropFrame ? ` · ${r.dropFrame} drop-frame` : ""}`;
   } catch (err) {
     result.classList.add("error");
     result.textContent = err.message;
@@ -60,6 +67,25 @@ for (const preset of form.querySelectorAll("button[data-fps]")) {
     render();
   });
 }
+document.getElementById("inclusive").addEventListener("change", render);
+for (const ex of document.querySelectorAll("button[data-example]")) {
+  ex.addEventListener("click", () => {
+    const [fps, start, end] = ex.dataset.example.split(",");
+    document.getElementById("fps").value = fps;
+    document.getElementById("start").value = start;
+    document.getElementById("end").value = end;
+    render();
+  });
+}
+const copyBtn = document.createElement("button");
+copyBtn.type = "button"; copyBtn.textContent = "Copy result";
+copyBtn.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(result.textContent); copyBtn.textContent = "Copied ✓"; }
+  catch { copyBtn.textContent = "Copy failed — select the text manually"; }
+  setTimeout(() => copyBtn.textContent = "Copy result", 2000);
+});
+result.after(document.createElement("br"), copyBtn);
+form.addEventListener("input", render);
 form.addEventListener("submit", e => { e.preventDefault(); render(); });
 render();
 </script>

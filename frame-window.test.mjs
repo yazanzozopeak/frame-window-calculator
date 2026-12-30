@@ -32,3 +32,36 @@ test("decimal FPS is distinct from the exact broadcast fraction", () => {
   assert.equal(literal.seconds.toFixed(6), "60.060060");
   assert.equal(frameWindow("60000/1001", 0, 1800).seconds.toFixed(6), "30.030000");
 });
+
+import { dropFrameTimecode, frameWindowDetailed } from "./frame-window.mjs";
+
+test("drop-frame skips 2 numbers each minute except every tenth (29.97)", () => {
+  assert.equal(dropFrameTimecode("30000/1001", 0), "00:00:00;00");
+  assert.equal(dropFrameTimecode("30000/1001", 1799), "00:00:59;29");
+  assert.equal(dropFrameTimecode("30000/1001", 1800), "00:01:00;02");
+  assert.equal(dropFrameTimecode("30000/1001", 17982), "00:10:00;00");
+  assert.equal(dropFrameTimecode("30000/1001", 107892), "01:00:00;00");
+});
+test("drop-frame at 59.94 drops 4 and other rates return null", () => {
+  assert.equal(dropFrameTimecode("60000/1001", 3600), "00:01:00;04");
+  assert.equal(dropFrameTimecode(30, 1800), null);
+  assert.equal(dropFrameTimecode(25, 1800), null);
+  assert.equal(dropFrameTimecode("29.97", 1800), null);
+});
+test("detailed window: inclusive end, milliseconds, drop-frame", () => {
+  const half = frameWindowDetailed("30000/1001", 0, 1800);
+  assert.equal(half.frames, 1800);
+  assert.ok(Math.abs(half.milliseconds - 60060) < 1e-6);
+  assert.equal(half.dropFrame, "00:01:00;02");
+  const incl = frameWindowDetailed(24, 48, 120, { inclusiveEnd: true });
+  assert.equal(incl.frames, 73);
+  assert.equal(incl.nonDropFrame, "00:00:03:01");
+});
+test("edge cases: max fps, tiny range, invalid fps forms", () => {
+  assert.equal(frameWindow(240, 0, 240).seconds, 1);
+  assert.throws(() => frameWindow(241, 0, 1), RangeError);
+  assert.throws(() => frameWindow("0", 0, 1), RangeError);
+  assert.throws(() => frameWindow("-24", 0, 1), RangeError);
+  assert.throws(() => frameWindow("24.5.1", 0, 1), RangeError);
+  assert.throws(() => frameWindow(24, 0, 1000000000), RangeError);
+});

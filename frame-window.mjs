@@ -33,3 +33,36 @@ export function frameWindow(fps, start, end) {
     nonDropFrame: parts.map((v, i) => String(v).padStart(i === 3 && nominal > 100 ? 3 : 2, "0")).join(":")
   };
 }
+
+export function dropFrameTimecode(fps, frames) {
+  const { num, den, nominal } = parseFps(fps);
+  const total = parseFrame(frames);
+  // Drop-frame counting exists only for 30000/1001 (29.97) and 60000/1001 (59.94).
+  const isDropRate = (nominal === 30 || nominal === 60) && Math.abs(num / den - nominal * 1000 / 1001) < 1e-9;
+  if (!isDropRate) return null;
+  const drop = nominal === 30 ? 2 : 4;
+  const framesPer10Min = nominal * 600 - drop * 9;
+  const framesPerMin = nominal * 60 - drop;
+  const d = Math.floor(total / framesPer10Min);
+  const m = total % framesPer10Min;
+  const adjusted = total + drop * 9 * d + (m > drop ? drop * Math.floor((m - drop) / framesPerMin) : 0);
+  const ff = adjusted % nominal;
+  const s = Math.floor(adjusted / nominal) % 60;
+  const min = Math.floor(adjusted / (nominal * 60)) % 60;
+  const h = Math.floor(adjusted / (nominal * 3600));
+  const p = v => String(v).padStart(2, "0");
+  return `${p(h)}:${p(min)}:${p(s)};${p(ff)}`;
+}
+
+export function frameWindowDetailed(fps, start, end, { inclusiveEnd = false } = {}) {
+  const base = frameWindow(fps, start, end);
+  const frames = base.frames + (inclusiveEnd && base.frames >= 0 ? 1 : 0);
+  // Recompute through frameWindow so all validation stays in one place.
+  const r = frameWindow(fps, 0, frames);
+  return {
+    ...r,
+    inclusiveEnd,
+    milliseconds: r.seconds * 1000,
+    dropFrame: dropFrameTimecode(fps, frames),
+  };
+}
